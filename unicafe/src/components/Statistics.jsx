@@ -4,17 +4,8 @@ const Statistics = () => {
   const { good, neutral, bad } = useValues();
 
   const all = good + neutral + bad;
-  const average = all === 0 ? 0 : ((good - bad) / all).toFixed(1);
-  const positive = all === 0 ? 0 : ((good / all) * 100).toFixed(1);
-
-  if (all === 0) {
-    return (
-      <div>
-        <h2>statistics</h2>
-        <p>No feedback given</p>
-      </div>
-    );
-  }
+  const average = all === 0 ? 0 : ((good - bad) / all).toFixed(2);
+  const positive = all === 0 ? 0 : ((good / all) * 100).toFixed(0);
 
   return (
     <div>
