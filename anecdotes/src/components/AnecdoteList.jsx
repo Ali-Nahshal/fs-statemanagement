@@ -1,12 +1,17 @@
-import { useAnecdoteActions, useAnecdotes } from "../store";
+import { useAnecdoteActions, useAnecdotes, useFilter } from "../store";
 
 const AnecdoteList = () => {
   const anecdotes = useAnecdotes();
+  const filter = useFilter();
   const { vote } = useAnecdoteActions();
+
+  const visiableAnecdotes = anecdotes.filter((anecdote) =>
+    anecdote.content.toLowerCase().includes(filter.toLowerCase()),
+  );
 
   return (
     <div>
-      {anecdotes.map((anecdote) => (
+      {visiableAnecdotes.map((anecdote) => (
         <div key={anecdote.id}>
           <div>{anecdote.content}</div>
           <div>
