@@ -1,5 +1,11 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
-import { renderHook, act, render, cleanup } from "@testing-library/react";
+import {
+  renderHook,
+  act,
+  render,
+  cleanup,
+  fireEvent,
+} from "@testing-library/react";
 import { useAnecdotes, useAnecdoteActions } from "./store";
 import anecdoteService from "./services/anecdotes";
 import AnecdoteList from "./components/AnecdoteList";
@@ -100,5 +106,33 @@ describe("anecdoteStore", () => {
     expect(
       queryByText("Premature optimization is the root of all evil"),
     ).toBeNull();
+  });
+
+  test("voting increases the number of votes for an anecdote", async () => {
+    const initialAnecdote = {
+      id: "1",
+      content: "Testing voting functionality",
+      votes: 3,
+    };
+
+    anecdoteService.getAll.mockResolvedValue([initialAnecdote]);
+    anecdoteService.update.mockResolvedValue({
+      ...initialAnecdote,
+      votes: 4,
+    });
+
+    const { result } = renderHook(() => useAnecdoteActions());
+    await act(async () => {
+      result.current.setFilter("");
+      await result.current.initialize();
+    });
+
+    const { getByRole, findByText } = render(<AnecdoteList />);
+
+    const voteButton = getByRole("button", { name: "vote" });
+    fireEvent.click(voteButton);
+
+    expect(await findByText(/has 4/)).toBeDefined();
+    expect(anecdoteService.update).toHaveBeenCalledTimes(1);
   });
 });
