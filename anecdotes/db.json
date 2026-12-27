@@ -32,18 +32,8 @@
     },
     {
       "content": "this is a new anecdote after fixing the initial state",
-      "votes": 11,
+      "votes": 12,
       "id": "KeSO8rNxvPU"
-    },
-    {
-      "content": "this is a new anecdote after fixing the initial state",
-      "votes": 0,
-      "id": "4G2fjrfn6Ko"
-    },
-    {
-      "content": "this is a new anecdote",
-      "votes": 0,
-      "id": "BPNZiJ4dozk"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
