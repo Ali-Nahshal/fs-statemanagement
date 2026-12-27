@@ -1,5 +1,5 @@
-import { describe, test, expect, vi, beforeEach } from "vitest";
-import { renderHook, act, render } from "@testing-library/react";
+import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
+import { renderHook, act, render, cleanup } from "@testing-library/react";
 import { useAnecdotes, useAnecdoteActions } from "./store";
 import anecdoteService from "./services/anecdotes";
 import AnecdoteList from "./components/AnecdoteList";
@@ -9,6 +9,10 @@ vi.mock("./services/anecdotes");
 describe("anecdoteStore", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    cleanup();
   });
 
   test("initializes state with anecdotes returned by the backend", async () => {
@@ -56,5 +60,45 @@ describe("anecdoteStore", () => {
     expect(voteTexts[0]).toContain("has 10");
     expect(voteTexts[1]).toContain("has 5");
     expect(voteTexts[2]).toContain("has 1");
+  });
+
+  test("displays only anecdotes matching the filter", async () => {
+    const backendAnecdotes = [
+      {
+        id: "1",
+        content: "Premature optimization is the root of all evil",
+        votes: 5,
+      },
+      {
+        id: "2",
+        content: "Debugging is twice as hard as writing the code",
+        votes: 3,
+      },
+      {
+        id: "3",
+        content: "Any fool can write code that a computer can understand",
+        votes: 1,
+      },
+    ];
+
+    anecdoteService.getAll.mockResolvedValue(backendAnecdotes);
+
+    const { result } = renderHook(() => useAnecdoteActions());
+    await act(async () => {
+      await result.current.initialize();
+      result.current.setFilter("code");
+    });
+
+    const { queryByText } = render(<AnecdoteList />);
+
+    expect(
+      queryByText("Debugging is twice as hard as writing the code"),
+    ).not.toBeNull();
+    expect(
+      queryByText("Any fool can write code that a computer can understand"),
+    ).not.toBeNull();
+    expect(
+      queryByText("Premature optimization is the root of all evil"),
+    ).toBeNull();
   });
 });
