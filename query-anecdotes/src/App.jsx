@@ -1,28 +1,21 @@
-import { useQuery } from "@tanstack/react-query";
 import AnecdoteForm from "./components/AnecdoteForm";
 import Notification from "./components/Notification";
-import { getAnecdotes } from "./requests";
+import { useAnecdotes } from "./hooks/useAnecdotes";
 
 const App = () => {
-  const result = useQuery({
-    queryKey: ["anecdotes"],
-    queryFn: getAnecdotes,
-    retry: false,
-  });
+  const { anecdotes, isPending, isError } = useAnecdotes();
 
   const handleVote = (anecdote) => {
     console.log("vote");
   };
 
-  if (result.isPending) {
+  if (isPending) {
     return <div>loading data...</div>;
   }
 
-  if (result.isError) {
+  if (isError) {
     return <div>anecdote service not available due to problems in server</div>;
   }
-
-  const anecdotes = result.data;
 
   return (
     <div>
